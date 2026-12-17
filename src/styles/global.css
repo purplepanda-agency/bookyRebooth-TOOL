@@ -852,6 +852,138 @@ input {
   font-weight: 500;
 }
 
+.seller-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.seller-option.is-unavailable {
+  cursor: default;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  row-gap: 0.65rem;
+}
+
+.seller-option.is-unavailable:hover {
+  border-color: var(--line);
+}
+
+.seller-option.is-unavailable .seller-option-name {
+  color: color-mix(in srgb, var(--steunkleur) 72%, #ffffff);
+  font-weight: 500;
+}
+
+.seller-option-unavailable-note {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--steunkleur) 78%, #ffffff);
+  line-height: 1.3;
+}
+
+.seller-option-next-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--accentkleur);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  max-width: 11.5rem;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .seller-option.is-unavailable {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seller-option.is-unavailable .seller-option-avatar {
+    display: none;
+  }
+
+  .seller-option-next-btn {
+    margin-left: 0;
+    max-width: none;
+    width: 100%;
+  }
+}
+
+.seller-option-next-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.seller-option-next-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.seller-modal-error {
+  margin: 0.85rem 0 0;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.agenda-seller-unavailable {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--steunkleur) 78%, #ffffff);
+}
+
+.agenda-inline-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accentkleur);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.agenda-inline-link:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.confirm-purchase-type {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.confirm-purchase-type legend {
+  padding: 0;
+  margin-bottom: 0.15rem;
+  color: var(--steunkleur);
+  font-size: 0.92rem;
+}
+
+.confirm-radio {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.65rem !important;
+  color: var(--hoofdkleur) !important;
+}
+
+.confirm-radio input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accentkleur);
+}
+
 .home-main-confirm {
   justify-content: flex-start;
   padding-top: 2rem;

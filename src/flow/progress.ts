@@ -173,9 +173,19 @@ export function resolveFlowProgress(
   };
 }
 
-export function flowPath(flowSlug: string, segments: string[]) {
-  if (segments.length === 0) return `/flow/${flowSlug}`;
-  return `/flow/${flowSlug}/${segments.join("/")}`;
+export function flowPath(
+  flowSlug: string,
+  segments: string[],
+  options?: { sellerId?: string | null },
+) {
+  const base =
+    segments.length === 0
+      ? `/flow/${flowSlug}`
+      : `/flow/${flowSlug}/${segments.join("/")}`;
+  const sellerId = options?.sellerId?.trim();
+  if (!sellerId) return base;
+  const params = new URLSearchParams({ sellerId });
+  return `${base}?${params.toString()}`;
 }
 
 export type FlowBreadcrumb = {
@@ -192,11 +202,13 @@ export function buildFlowBreadcrumbs(
     confirmationLabel?: string | null;
     /** Op agenda: laatste keuze blijft aanklikbaar (deep link blijft geldig). */
     onAgenda?: boolean;
+    sellerId?: string | null;
   },
 ): FlowBreadcrumb[] {
   const choiceSelections = selections.filter((selection) => selection.option);
   const confirmationLabel = options?.confirmationLabel?.trim() || null;
   const onAgenda = Boolean(options?.onAgenda);
+  const sellerId = options?.sellerId ?? null;
   const pathSlugs = choiceSelections.map(
     (selection) => selection.option!.slug,
   );
@@ -210,12 +222,14 @@ export function buildFlowBreadcrumbs(
     },
     {
       label: flowName,
-      to: atFlowRoot ? null : flowPath(flowSlug, []),
+      to: atFlowRoot ? null : flowPath(flowSlug, [], { sellerId }),
     },
   ];
 
   choiceSelections.forEach((selection, index) => {
-    const target = flowPath(flowSlug, pathSlugs.slice(0, index + 1));
+    const target = flowPath(flowSlug, pathSlugs.slice(0, index + 1), {
+      sellerId,
+    });
     const isLast = index === choiceSelections.length - 1;
     const isCurrent = isLast && !confirmationLabel && !onAgenda;
     crumbs.push({

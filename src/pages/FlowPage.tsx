@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   fetchFlow,
   trackNotFound404,
@@ -25,10 +30,12 @@ import {
 export function FlowPage() {
   const params = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { entityName } = useBootstrap();
   const flowSlug = String(params.flowSlug || "")
     .trim()
     .toLowerCase();
+  const lockedSellerId = searchParams.get("sellerId")?.trim() || null;
   const choiceSegments = useMemo(
     () =>
       String(params["*"] || "")
@@ -111,9 +118,10 @@ export function FlowPage() {
           ? progress.currentStep.title?.trim() || "Formulier"
           : null,
         onAgenda,
+        sellerId: lockedSellerId,
       },
     );
-  }, [flow, progress, choiceSegments]);
+  }, [flow, progress, choiceSegments, lockedSellerId]);
 
   if (loading) {
     return (
@@ -190,9 +198,14 @@ export function FlowPage() {
         <SellersAgendaStep
           locationSlug={locationSelection?.option?.slug ?? null}
           categorySlug={categorySelection?.option?.slug ?? null}
+          lockedSellerId={lockedSellerId}
           onConfirm={(input) => {
             const segment = buildBookingSegment(input);
-            navigate(flowPath(flow.slug, [...choiceSegments, segment]));
+            navigate(
+              flowPath(flow.slug, [...choiceSegments, segment], {
+                sellerId: lockedSellerId,
+              }),
+            );
           }}
         />
         <StepContentBlocks blocks={currentStep.contentBlocks} />
@@ -210,7 +223,11 @@ export function FlowPage() {
               Kies eerst een datum en tijdslot.
             </p>
             <p style={{ marginTop: "1rem" }}>
-              <Link to={flowPath(flow.slug, choiceSegments.slice(0, -1) || [])}>
+              <Link
+                to={flowPath(flow.slug, choiceSegments.slice(0, -1) || [], {
+                  sellerId: lockedSellerId,
+                })}
+              >
                 Terug naar agenda
               </Link>
             </p>
@@ -261,7 +278,9 @@ export function FlowPage() {
         showAddress={currentStep.type === "LOCATIONS"}
         imageFit={currentStep.imageFit ?? "contain"}
         toOption={(option) =>
-          flowPath(flow.slug, [...choiceSegments, option.slug])
+          flowPath(flow.slug, [...choiceSegments, option.slug], {
+            sellerId: lockedSellerId,
+          })
         }
       />
       <StepContentBlocks blocks={currentStep.contentBlocks} />

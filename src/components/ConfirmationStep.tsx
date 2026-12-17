@@ -28,6 +28,8 @@ type ConfirmationStepProps = {
   stepResults: BookingStepResult[];
 };
 
+type PurchaseType = "particulier" | "zakelijk";
+
 type FormState = {
   firstName: string;
   lastName: string;
@@ -36,6 +38,8 @@ type FormState = {
   address: string;
   currentVehicle: string;
   extraInfo: string;
+  purchaseType: PurchaseType | "";
+  companyName: string;
   privacyAccepted: boolean;
 };
 
@@ -47,6 +51,8 @@ const emptyForm: FormState = {
   address: "",
   currentVehicle: "",
   extraInfo: "",
+  purchaseType: "",
+  companyName: "",
   privacyAccepted: false,
 };
 
@@ -165,6 +171,14 @@ export function ConfirmationStep({
       setError("Vul alle verplichte velden in.");
       return;
     }
+    if (!form.purchaseType) {
+      setError("Geef aan of je particulier of zakelijk wilt aankopen.");
+      return;
+    }
+    if (form.purchaseType === "zakelijk" && !form.companyName.trim()) {
+      setError("Vul de bedrijfsnaam in bij een zakelijke aankoop.");
+      return;
+    }
     if (!form.privacyAccepted) {
       setError("Je moet akkoord gaan met de Privacy Policy.");
       return;
@@ -199,6 +213,9 @@ export function ConfirmationStep({
           address: form.address.trim(),
           currentVehicle: form.currentVehicle.trim(),
           extraInfo: form.extraInfo.trim(),
+          purchaseType: form.purchaseType as PurchaseType,
+          companyName:
+            form.purchaseType === "zakelijk" ? form.companyName.trim() : "",
         },
       });
       setCreated(bookingResult);
@@ -389,6 +406,47 @@ export function ConfirmationStep({
                 onChange={(e) => updateField("currentVehicle", e.target.value)}
               />
             </label>
+
+            <fieldset className="confirm-purchase-type">
+              <legend>Wil je particulier of zakelijk aankopen? *</legend>
+              <label className="confirm-radio">
+                <input
+                  type="radio"
+                  name="purchaseType"
+                  value="particulier"
+                  checked={form.purchaseType === "particulier"}
+                  onChange={() => {
+                    updateField("purchaseType", "particulier");
+                    updateField("companyName", "");
+                  }}
+                  required
+                />
+                <span>Particulier</span>
+              </label>
+              <label className="confirm-radio">
+                <input
+                  type="radio"
+                  name="purchaseType"
+                  value="zakelijk"
+                  checked={form.purchaseType === "zakelijk"}
+                  onChange={() => updateField("purchaseType", "zakelijk")}
+                  required
+                />
+                <span>Zakelijk</span>
+              </label>
+            </fieldset>
+
+            {form.purchaseType === "zakelijk" ? (
+              <label>
+                Bedrijfsnaam *
+                <input
+                  value={form.companyName}
+                  onChange={(e) => updateField("companyName", e.target.value)}
+                  required
+                />
+              </label>
+            ) : null}
+
             <label>
               Extra Info
               <textarea

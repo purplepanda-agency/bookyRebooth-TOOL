@@ -133,10 +133,14 @@ export type AvailabilitySeller = {
     weekday: string;
     startTime: string;
     endTime: string;
-  };
+  } | null;
   slots: AvailabilitySlot[];
   availableSlots: string[];
 };
+
+export function isSellerAvailableOnDay(seller: AvailabilitySeller) {
+  return seller.availableSlots.length > 0;
+}
 
 export type AvailabilitySlotsResponse = {
   date: string;
@@ -157,6 +161,7 @@ export async function fetchAvailabilitySlots(input: {
   category?: string | null;
   date: string;
   dayStartHour?: number;
+  sellerId?: string | null;
 }): Promise<AvailabilitySlotsResponse> {
   const path = `${publicBasePath()}/availability/slots`;
   const response = await fetch(publicUrl(path), {
@@ -168,6 +173,31 @@ export async function fetchAvailabilitySlots(input: {
     throw new Error(await parseError(response));
   }
   return response.json() as Promise<AvailabilitySlotsResponse>;
+}
+
+export type NextAvailabilityResponse = {
+  sellerId: string;
+  date: string;
+  slot: { start: string; end: string; label: string } | null;
+};
+
+export async function fetchNextAvailability(input: {
+  location?: string | null;
+  category?: string | null;
+  sellerId: string;
+  fromDate: string;
+  maxDays?: number;
+}): Promise<NextAvailabilityResponse> {
+  const path = `${publicBasePath()}/availability/next`;
+  const response = await fetch(publicUrl(path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    throw new Error(await parseError(response));
+  }
+  return response.json() as Promise<NextAvailabilityResponse>;
 }
 
 export type BookingStepResultPayload = {
@@ -197,6 +227,8 @@ export type CreateBookingPayload = {
     address?: string;
     currentVehicle?: string;
     extraInfo?: string;
+    purchaseType: "particulier" | "zakelijk";
+    companyName?: string;
   };
 };
 

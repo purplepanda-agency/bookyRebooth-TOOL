@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   fetchAvailabilitySlots,
+  fetchNextAvailability,
+  isSellerAvailableOnDay,
   type AvailabilitySeller,
   type AvailabilitySlot,
 } from "../api/client";
 import { mediaUrl } from "../config";
 import {
+  addDays,
   clampAgendaDate,
   formatDisplayDate,
+  formatYmd,
   getDefaultAgendaDate,
   getMinSelectableDate,
   resolveDayStartHour,
@@ -17,6 +21,8 @@ import { SellerPickerModal } from "./SellerPickerModal";
 type SellersAgendaStepProps = {
   locationSlug: string | null;
   categorySlug: string | null;
+  /** Vastgeklikte verkoper via ?sellerId= deep link. */
+  lockedSellerId?: string | null;
   onConfirm: (input: {
     date: string;
     start: string;
@@ -36,16 +42,26 @@ const NO_PREFERENCE_LABEL = "Alle verkopers (geen voorkeur)";
 export function SellersAgendaStep({
   locationSlug,
   categorySlug,
+  lockedSellerId = null,
   onConfirm,
 }: SellersAgendaStepProps) {
   const [date, setDate] = useState(() => getDefaultAgendaDate());
   const [minDate, setMinDate] = useState(() => getMinSelectableDate());
-  const [sellerId, setSellerId] = useState<string | null>(null);
+  const [sellerId, setSellerId] = useState<string | null>(
+    () => lockedSellerId,
+  );
   const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
   const [sellerModalOpen, setSellerModalOpen] = useState(false);
   const [sellers, setSellers] = useState<AvailabilitySeller[]>([]);
   const [loading, setLoading] = useState(false);
+  const [findingNextSellerId, setFindingNextSellerId] = useState<string | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (lockedSellerId) setSellerId(lockedSellerId);
+  }, [lockedSellerId]);
 
   useEffect(() => {
     const tick = () => {
@@ -75,19 +91,21 @@ export function SellersAgendaStep({
         });
         if (cancelled) return;
 
-        const availableSellers = data.sellers.filter(
-          (seller) => seller.availableSlots.length > 0,
-        );
-        setSellers(availableSellers);
-        setSellerId((current) =>
-          current && availableSellers.some((seller) => seller.sellerId === current)
-            ? current
-            : null,
-        );
+        setSellers(data.sellers);
+        setSellerId((current) => {
+          if (lockedSellerId) return lockedSellerId;
+          if (
+            current &&
+            data.sellers.some((seller) => seller.sellerId === current)
+          ) {
+            return current;
+          }
+          return null;
+        });
       } catch (err) {
         if (!cancelled) {
           setSellers([]);
-          setSellerId(null);
+          if (!lockedSellerId) setSellerId(null);
           setError(
             err instanceof Error
               ? err.message
@@ -103,7 +121,7 @@ export function SellersAgendaStep({
     return () => {
       cancelled = true;
     };
-  }, [locationSlug, categorySlug, date]);
+  }, [locationSlug, categorySlug, date, lockedSellerId]);
 
   const selectedSeller = useMemo(
     () => sellers.find((seller) => seller.sellerId === sellerId) ?? null,
@@ -124,6 +142,29 @@ export function SellersAgendaStep({
     }
     return [...byStart.values()].sort((a, b) => a.start.localeCompare(b.start));
   }, [sellers, selectedSeller]);
+
+  async function findNextAvailable(targetSellerId: string) {
+    setFindingNextSellerId(targetSellerId);
+    setError(null);
+    try {
+      const fromDate = formatYmd(addDays(new Date(`${date}T12:00:00`), 1));
+      const next = await fetchNextAvailability({
+        location: locationSlug,
+        category: categorySlug,
+        sellerId: targetSellerId,
+        fromDate,
+      });
+      setSellerId(targetSellerId);
+      setDate(clampAgendaDate(next.date));
+      setSelectedSlot(null);
+      setSellerModalOpen(false);
+    } finally {
+      setFindingNextSellerId(null);
+    }
+  }
+
+  const selectedUnavailable =
+    selectedSeller != null && !isSellerAvailableOnDay(selectedSeller);
 
   return (
     <div className="agenda-layout">
@@ -161,6 +202,11 @@ export function SellersAgendaStep({
               ▾
             </span>
           </button>
+          {selectedUnavailable ? (
+            <p className="agenda-seller-unavailable">
+              Niet beschikbaar op geselecteerde dag
+            </p>
+          ) : null}
         </div>
         {selectedSeller ? (
           mediaUrl(selectedSeller.imageUrl) ? (
@@ -170,7 +216,10 @@ export function SellersAgendaStep({
               alt=""
             />
           ) : (
-            <span className="agenda-panel-avatar agenda-panel-avatar-fallback" aria-hidden>
+            <span
+              className="agenda-panel-avatar agenda-panel-avatar-fallback"
+              aria-hidden
+            >
               {selectedSeller.name.slice(0, 1).toUpperCase()}
             </span>
           )
@@ -200,6 +249,21 @@ export function SellersAgendaStep({
         {!loading && !error && availableSlots.length === 0 ? (
           <div className="agenda-slots-state muted">
             Geen beschikbare tijdsloten op deze dag.
+            {selectedSeller ? (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="agenda-inline-link"
+                  disabled={Boolean(findingNextSellerId)}
+                  onClick={() => void findNextAvailable(selectedSeller.sellerId)}
+                >
+                  {findingNextSellerId === selectedSeller.sellerId
+                    ? "Zoeken…"
+                    : "Naar eerstvolgende beschikbare moment"}
+                </button>
+              </>
+            ) : null}
           </div>
         ) : null}
 
@@ -249,11 +313,15 @@ export function SellersAgendaStep({
         open={sellerModalOpen}
         sellers={sellers}
         selectedSellerId={sellerId}
+        lockedSellerId={lockedSellerId}
+        findingNextSellerId={findingNextSellerId}
         onClose={() => setSellerModalOpen(false)}
         onSelect={(nextSellerId) => {
+          if (lockedSellerId) return;
           setSellerId(nextSellerId);
           setSelectedSlot(null);
         }}
+        onFindNextAvailable={findNextAvailable}
       />
     </div>
   );
