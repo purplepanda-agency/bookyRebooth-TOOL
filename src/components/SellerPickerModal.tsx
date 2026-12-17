@@ -51,9 +51,17 @@ export function SellerPickerModal({
 
   if (!open) return null;
 
-  const visibleSellers = locked
-    ? sellers.filter((seller) => seller.sellerId === lockedSellerId)
-    : sellers;
+  const visibleSellers = (
+    locked
+      ? sellers.filter((seller) => seller.sellerId === lockedSellerId)
+      : sellers
+  )
+    .slice()
+    .sort((a, b) => {
+      const aAvailable = isSellerAvailableOnDay(a) ? 0 : 1;
+      const bAvailable = isSellerAvailableOnDay(b) ? 0 : 1;
+      return aAvailable - bAvailable;
+    });
 
   return (
     <div className="seller-modal-backdrop" onClick={onClose} role="presentation">

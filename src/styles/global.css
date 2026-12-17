@@ -762,7 +762,7 @@ input {
 }
 
 .seller-modal {
-  width: min(520px, 100%);
+  width: min(680px, 100%);
   max-height: min(80vh, 720px);
   overflow: auto;
   background: var(--surface);
@@ -862,9 +862,10 @@ input {
 
 .seller-option.is-unavailable {
   cursor: default;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  row-gap: 0.65rem;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.85rem;
+  opacity: 0.42;
 }
 
 .seller-option.is-unavailable:hover {
@@ -872,14 +873,13 @@ input {
 }
 
 .seller-option.is-unavailable .seller-option-name {
-  color: color-mix(in srgb, var(--steunkleur) 72%, #ffffff);
   font-weight: 500;
 }
 
 .seller-option-unavailable-note {
   font-size: 0.84rem;
   font-style: italic;
-  color: color-mix(in srgb, var(--steunkleur) 78%, #ffffff);
+  color: var(--steunkleur);
   line-height: 1.3;
 }
 
@@ -894,9 +894,9 @@ input {
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.25;
-  padding: 0.55rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   cursor: pointer;
-  max-width: 11.5rem;
+  max-width: 14rem;
   text-align: center;
 }
 
@@ -904,6 +904,7 @@ input {
   .seller-option.is-unavailable {
     flex-direction: column;
     align-items: stretch;
+    flex-wrap: wrap;
   }
 
   .seller-option.is-unavailable .seller-option-avatar {
