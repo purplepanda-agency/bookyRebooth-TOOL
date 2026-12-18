@@ -962,6 +962,7 @@ input {
   border: none;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.55rem;
 }
 
@@ -973,16 +974,26 @@ input {
 }
 
 .confirm-radio {
+  display: flex !important;
   flex-direction: row !important;
   align-items: center;
-  gap: 0.65rem !important;
+  justify-content: flex-start;
+  width: auto !important;
+  gap: 0.55rem !important;
   color: var(--hoofdkleur) !important;
+  cursor: pointer;
 }
 
-.confirm-radio input {
-  width: 1.05rem;
+.confirm-radio input[type="radio"] {
+  width: 1.05rem !important;
   height: 1.05rem;
+  margin: 0;
+  flex-shrink: 0;
   accent-color: var(--accentkleur);
+}
+
+.confirm-radio span {
+  line-height: 1.2;
 }
 
 .home-main-confirm {
@@ -1149,7 +1160,7 @@ input {
   font-size: 0.92rem;
 }
 
-.confirm-form input:not([type="checkbox"]),
+.confirm-form input:not([type="checkbox"]):not([type="radio"]),
 .confirm-form textarea {
   width: 100%;
   border: none;
@@ -1169,7 +1180,7 @@ input {
   min-height: 6rem;
 }
 
-.confirm-form input:not([type="checkbox"]):focus,
+.confirm-form input:not([type="checkbox"]):not([type="radio"]):focus,
 .confirm-form textarea:focus {
   outline: none;
   border-color: var(--accentkleur);
