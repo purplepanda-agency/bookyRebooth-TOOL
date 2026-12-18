@@ -11,6 +11,7 @@ import {
   type PublicFlow,
 } from "../api/client";
 import { mediaUrl } from "../config";
+import { applyEntityFavicon } from "../favicon";
 import { applyEntityTheme } from "../theme";
 import { applyEntityTracking } from "../tracking";
 
@@ -47,6 +48,7 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
         const data: BootstrapResponse = await fetchBootstrap();
         if (cancelled) return;
         applyEntityTheme(data.entity);
+        applyEntityFavicon(mediaUrl(data.entity.faviconUrl));
         applyEntityTracking({
           gtmId: data.entity.gtmId,
           headerScripts: data.entity.headerScripts,

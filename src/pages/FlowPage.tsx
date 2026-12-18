@@ -249,6 +249,19 @@ export function FlowPage() {
           location={locationSelection?.option ?? null}
           category={categorySelection?.option ?? null}
           product={productSelection?.option ?? null}
+          productLink={
+            currentStep.productLinkEnabled
+              ? {
+                  enabled: true,
+                  title:
+                    currentStep.productLinkTitle?.trim() || "Kies een product",
+                  noProductDescription:
+                    currentStep.noProductDescription?.trim() ||
+                    "Nog geen product gekozen",
+                  products: currentStep.options,
+                }
+              : null
+          }
           locationSlug={locationSelection?.option?.slug ?? null}
           categorySlug={categorySelection?.option?.slug ?? null}
           stepResults={buildBookingStepResults(selections)}

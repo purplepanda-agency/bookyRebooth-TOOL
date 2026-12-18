@@ -14,6 +14,14 @@ import {
 import type { BookingStepResult } from "../flow/progress";
 import { resolveDayStartHour } from "../flow/agendaDate";
 import { getBookingRecaptchaToken } from "../lib/recaptcha";
+import { ProductPickerModal } from "./ProductPickerModal";
+
+type ProductLinkConfig = {
+  enabled: boolean;
+  title: string;
+  noProductDescription: string;
+  products: PublicStepOption[];
+};
 
 type ConfirmationStepProps = {
   formTitle: string;
@@ -23,6 +31,7 @@ type ConfirmationStepProps = {
   location: PublicStepOption | null;
   category: PublicStepOption | null;
   product: PublicStepOption | null;
+  productLink?: ProductLinkConfig | null;
   locationSlug: string | null;
   categorySlug: string | null;
   stepResults: BookingStepResult[];
@@ -80,6 +89,7 @@ export function ConfirmationStep({
   location,
   category,
   product,
+  productLink = null,
   locationSlug,
   categorySlug,
   stepResults,
@@ -90,6 +100,10 @@ export function ConfirmationStep({
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<CreatedBooking | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [linkedProduct, setLinkedProduct] = useState<PublicStepOption | null>(
+    null,
+  );
+  const [productModalOpen, setProductModalOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,8 +166,12 @@ export function ConfirmationStep({
   }, [seller, loadingSeller]);
 
   const sellerImage = mediaUrl(seller?.imageUrl);
-  const productImage = mediaUrl(product?.imageUrl);
-  const showProduct = Boolean(product) && product!.slug !== "no-product";
+  const productLinkEnabled = Boolean(productLink?.enabled);
+  const effectiveProduct = productLinkEnabled ? linkedProduct : product;
+  const productImage = mediaUrl(effectiveProduct?.imageUrl);
+  const showProduct =
+    Boolean(effectiveProduct) && effectiveProduct!.slug !== "no-product";
+  const resolvedProductName = showProduct ? effectiveProduct!.name : null;
   const slotLabel = formatBookingLabel(booking);
 
   function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -195,7 +213,7 @@ export function ConfirmationStep({
         start: booking.start,
         end: booking.end,
         sellerId: booking.sellerId ?? seller?.sellerId ?? null,
-        productName: showProduct ? product!.name : null,
+        productName: resolvedProductName,
         flowSlug: flowSlug || undefined,
         stepResults: stepResults.map((result) => ({
           index: result.index,
@@ -334,7 +352,37 @@ export function ConfirmationStep({
             </div>
           </article>
 
-          {showProduct ? (
+          {productLinkEnabled ? (
+            <article className="confirm-card confirm-product-link-card">
+              {linkedProduct && productImage ? (
+                <img
+                  className="confirm-card-media"
+                  src={productImage}
+                  alt=""
+                />
+              ) : null}
+              <div className="confirm-card-body confirm-product-link-body">
+                <div className="confirm-product-link-copy">
+                  <h2>{productLink!.title}</h2>
+                  {linkedProduct ? (
+                    <p>{linkedProduct.name}</p>
+                  ) : (
+                    <p className="muted">{productLink!.noProductDescription}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="confirm-product-link-add"
+                  onClick={() => setProductModalOpen(true)}
+                  aria-label={
+                    linkedProduct ? "Product wijzigen" : "Product toevoegen"
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </article>
+          ) : showProduct ? (
             <article className="confirm-card">
               {productImage ? (
                 <img
@@ -346,7 +394,7 @@ export function ConfirmationStep({
                 <div className="confirm-card-media placeholder">Geen foto</div>
               )}
               <div className="confirm-card-body">
-                <h2>{product!.name}</h2>
+                <h2>{effectiveProduct!.name}</h2>
                 {category ? <p className="muted">{category.name}</p> : null}
               </div>
             </article>
@@ -479,6 +527,17 @@ export function ConfirmationStep({
           </form>
         </section>
       </div>
+
+      {productLinkEnabled ? (
+        <ProductPickerModal
+          open={productModalOpen}
+          title={productLink!.title}
+          products={productLink!.products}
+          selectedProductId={linkedProduct?.id ?? null}
+          onClose={() => setProductModalOpen(false)}
+          onSelect={setLinkedProduct}
+        />
+      ) : null}
     </div>
   );
 }

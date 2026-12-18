@@ -1131,6 +1131,108 @@ input {
   color: var(--steunkleur);
 }
 
+.confirm-product-link-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.confirm-product-link-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.confirm-product-link-add {
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accentkleur);
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.confirm-product-link-add:hover {
+  filter: brightness(1.05);
+}
+
+.product-picker-modal {
+  width: min(720px, 100%);
+}
+
+.product-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.product-picker-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.55rem;
+  cursor: pointer;
+  text-align: left;
+  color: var(--hoofdkleur);
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.product-picker-option:hover {
+  border-color: color-mix(in srgb, var(--accentkleur) 35%, var(--line));
+}
+
+.product-picker-option.is-selected {
+  border-color: var(--accentkleur);
+  border-width: 2px;
+  padding: calc(0.55rem - 1px);
+  background: color-mix(in srgb, var(--accentkleur) 8%, #ffffff);
+}
+
+.product-picker-option-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accentkleur) 3%, #ffffff);
+  display: block;
+}
+
+.product-picker-option-image.placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--steunkleur);
+  font-size: 0.85rem;
+}
+
+.product-picker-option-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.product-picker-clear {
+  margin-top: 1rem;
+  border: none;
+  background: none;
+  color: var(--accentkleur);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
 .confirm-form-panel {
   background: var(--surface);
   border: 1px solid var(--line);

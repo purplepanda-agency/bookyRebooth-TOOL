@@ -13,6 +13,7 @@ export type BootstrapResponse = {
     slug: string;
     domain: string | null;
     logoUrl: string | null;
+    faviconUrl: string | null;
     introText: string | null;
     primaryColor: string | null;
     secondaryColor: string | null;
@@ -61,6 +62,9 @@ export type PublicFlowStep = {
   imageFit?: "contain" | "cover";
   options: PublicStepOption[];
   contentBlocks?: PublicContentBlock[];
+  productLinkEnabled?: boolean;
+  productLinkTitle?: string | null;
+  noProductDescription?: string | null;
 };
 
 export type PublicFlowDetailResponse = {
